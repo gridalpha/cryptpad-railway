@@ -20,8 +20,9 @@ Deployment image for [CryptPad](https://github.com/cryptpad/cryptpad) on
 CryptPad requires **two distinct origins**: the main one and a "sandbox" origin
 that loads user content under a restrictive CSP. Railway exposes one
 referenceable generated domain per service, so the sandbox origin is a second
-service — a stock `caddy:2-alpine` reverse proxy pointed at this one over the
-private network.
+service. `sandbox/` in this repo builds that second service: a `caddy:2-alpine`
+layer holding a four-line Caddyfile that proxies to this one over the private
+network. Point a Railway service at it with `rootDirectory: sandbox`.
 
 ## Variables
 

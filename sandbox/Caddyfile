@@ -1,0 +1,34 @@
+# The CryptPad "sandbox" origin.
+#
+# CryptPad loads every document editor in an iframe served from a second origin
+# under a restrictive CSP, so that a compromised editor cannot reach the keys
+# held by the main page. Upstream calls running without it "a risk to users'
+# information". Railway exposes exactly one referenceable generated domain per
+# service, so the only way to give an instance two origins a template can wire
+# up is to give the second one its own service — this one, which serves the same
+# application over the private network.
+#
+# Every {$VAR} carries a default: this file is `caddy validate`d in a RUN layer,
+# where nothing is set, and a bare {$PORT} would adapt to the invalid address
+# ":" and fail the build.
+
+{
+	auto_https off
+	admin off
+	servers {
+		trusted_proxies static 100.64.0.0/10 fd00::/8
+	}
+}
+
+:{$PORT:3000} {
+	# The health check must test this service, not the app behind it: until the
+	# CryptPad container exists, its private hostname does not resolve at all,
+	# and a proxy that health-checks its own upstream fails its own deploy.
+	handle /healthz {
+		respond 200
+	}
+
+	handle {
+		reverse_proxy {$CPAD_UPSTREAM:cryptpad.railway.internal:3000}
+	}
+}
